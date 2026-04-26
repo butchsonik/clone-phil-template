@@ -1,0 +1,86 @@
+# Autonomy level configuration.
+#
+# Level 0 — Observer       — agent watches, no drafts posted
+# Level 1 — Drafter        — drafts to private review channel only (DEFAULT)
+# Level 2 — Collaborator   — auto-sends to originating thread for graduated categories at confidence >= 0.85
+# Level 3 — Delegate       — auto-sends across most non-boundary categories (you audit weekly)
+# Level 4 — Twin           — full autonomy for non-boundary categories (you spot-check monthly)
+#
+# Graduation requires sustained approval rate at the prior level:
+#   1 -> 2: 90% approval over 2 consecutive weeks, in the specific category
+#   2 -> 3: 95% approval over 1 month at Level 2
+#   3 -> 4: 98% approval over 2 months at Level 3
+#
+# Demotion is automatic on any rejection. Cleanly. No appeals.
+#
+# Categories that should never graduate above Level 1:
+#   - any boundary category (these are hard-stop, not graduable)
+#   - decisions
+#   - direction-setting
+#   - escalations
+#   - position-taking on novel topics
+#   - performance feedback
+#   - hiring decisions
+#   - 1:1 prep messages
+#
+# Categories that MAY graduate (low-stakes operational):
+#   - meeting RSVPs
+#   - scheduling acknowledgments
+#   - "I'll get back to you by EOD" patterns
+#   - factual questions where the wiki has high-confidence answers
+#   - thanks/acknowledgment messages
+
+default_level: 1
+private_review_channel: "<TODO: your private channel ID, e.g., C0XXXXXX>"
+confidence_threshold_for_auto_send: 0.85
+
+# Per-category autonomy. Only categories listed here are eligible for auto-send.
+# Anything not listed defaults to Level 1 (drafter only).
+categories:
+
+  meeting_rsvp:
+    level: 1                              # bump to 2 only after 90% approval in this category for 2 weeks
+    graduable: true
+
+  scheduling_ack:
+    level: 1
+    graduable: true
+
+  eod_followup:
+    level: 1
+    graduable: true
+
+  factual_question:
+    level: 1
+    graduable: true                       # only graduate when wiki coverage on the topic is verified high
+
+  thanks_acknowledgment:
+    level: 1
+    graduable: true
+
+  # Strategic categories — never graduate
+  decision:
+    level: 1
+    graduable: false
+
+  direction:
+    level: 1
+    graduable: false
+
+  escalation:
+    level: 1
+    graduable: false
+
+  feedback:
+    level: 1
+    graduable: false
+
+  hiring:
+    level: 1
+    graduable: false
+
+# Demotion policy
+demotion:
+  on_single_rejection: true              # any rejection drops the category back to Level 1
+  rolling_window_days: 14
+  approval_threshold_below_which_to_warn: 0.85

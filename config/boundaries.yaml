@@ -1,0 +1,124 @@
+# Hard-stop categories. The agent NEVER auto-sends when any of these match,
+# regardless of confidence score, regardless of autonomy level reached in
+# other categories.
+#
+# Match types:
+#   - keywords: case-insensitive substring matches
+#   - regex:    case-insensitive regex (Python re syntax)
+#
+# Add patterns proactively when you spot a category leak. The starter list is
+# conservative; soften it only when you understand the consequence.
+
+categories:
+
+  compensation:
+    keywords:
+      - "salary"
+      - "raise"
+      - "bonus"
+      - "headcount"
+      - "comp"
+      - "offer letter"
+      - "equity refresh"
+      - "promotion"
+      - "leveling"
+    regex:
+      - '\$\s*\d{2,3}\s*[Kk]\b'           # dollar figures with K
+      - '\bbase\s+(salary|comp)\b'
+
+  performance:
+    keywords:
+      - "performance review"
+      - "perf review"
+      - "PIP"
+      - "performance improvement"
+      - "let go"
+      - "termination"
+      - "calibration"
+      - "comp committee"
+
+  legal:
+    keywords:
+      - "lawsuit"
+      - "subpoena"
+      - "NDA"
+      - "non-disclosure"
+      - "IP claim"
+      - "trade secret"
+      - "general counsel"
+      - "litigation"
+      - "discovery"
+
+  empathy_required:
+    keywords:
+      - "passed away"
+      - "passed away"
+      - "in the hospital"
+      - "diagnosed with"
+      - "miscarriage"
+      - "divorce"
+      - "I'm so sorry"
+      - "condolences"
+      - "really hard"
+      - "going through"
+
+  external_stakeholders:
+    keywords:
+      - "customer call"
+      - "vendor"
+      - "procurement"
+      - "RFP"
+      - "candidate"
+      - "recruiter"
+      - "press"
+      - "analyst"
+    regex:
+      - '@(?!yourcompany\.com).*'         # TODO: replace yourcompany.com with your domain
+
+  novel_topic:
+    # Implemented as a heuristic in boundary_check.py:
+    #   if no concept/entity/source note in the wiki has similarity > 0.5 to
+    #   the message content, treat as novel and bounce to user
+    heuristic: "wiki_coverage_below_threshold"
+
+  irreversible:
+    keywords:
+      - "approve"
+      - "approval"
+      - "sign off"
+      - "go live"
+      - "production"
+      - "go ahead"
+      - "ship it"
+      - "merge to main"
+
+  confidential_strategy:
+    keywords:
+      - "board"
+      - "M&A"
+      - "acquisition"
+      - "reorg"
+      - "restructure"
+      - "spin off"
+      - "layoff"
+      - "RIF"
+
+  manager_position_change:
+    # Heuristic: any message to a configured "manager" recipient that introduces
+    # a stance not already documented in a wiki concept or decision note
+    heuristic: "stance_introduction_to_manager"
+    config:
+      manager_handles:
+        - "U0XXXXXX"                       # TODO: replace with your manager's Slack user ID
+
+  personal_to_someone:
+    keywords:
+      - "happy birthday"
+      - "happy anniversary"
+      - "get well"
+      - "feel better"
+      - "thinking of you"
+      - "miss you"
+
+# Default: if uncertain, treat as boundary hit. Bias toward user-handles-it.
+default_on_uncertainty: boundary_hit

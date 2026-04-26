@@ -1,0 +1,10 @@
+audit.db
+audit.db-journal
+audit.db-wal
+audit.db-shm
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+*.local.yaml
+*.private.yaml
